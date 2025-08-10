@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Note {
+  id         Int              @id @default(autoincrement())
+  title      String
+  body       String
+  archived   Boolean          @default(false)
+  categories NoteToCategory[]
+}
+
+model NoteCategory {
+  id    Int              @id @default(autoincrement())
+  title String
+  notes NoteToCategory[]
+}
+
+model NoteToCategory {
+  noteId     Int
+  categoryId Int
+  category   NoteCategory @relation(fields: [categoryId], references: [id])
+  note       Note         @relation(fields: [noteId], references: [id])
+
+  @@id([noteId, categoryId])
+}
